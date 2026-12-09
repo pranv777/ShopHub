@@ -6,11 +6,10 @@ navigation on top of that.
 
 | | |
 |---|---|
-| **Live frontend (Vercel)** | `https://<your-app>.vercel.app` _(fill in after deploying)_ |
-| **Live backend (Render)** | `https://<your-api>.onrender.com` (API docs at `/docs`) _(fill in)_ |
-| **GitHub repo** | `https://github.com/<you>/<repo>` _(fill in)_ |
+| **Live frontend (Vercel)** | `https://shop-hub-six-kappa.vercel.app/`|
+| **Live backend (Render)** | `https://shophub-nhu7.onrender.com` (API docs at `/docs`)|
+| **GitHub repo** | `https://github.com/pranv777/ShopHub`|
 
-> Render's free tier sleeps after inactivity - the first request can take ~30-60 s.
 
 ## Stack
 
@@ -96,7 +95,7 @@ Created by `python -m app.seed` (passwords can be overridden with the `SEED_*` v
 
 > If you change the `SEED_*` passwords for the deployed app, update this table before submitting.
 
-Razorpay test payment: in checkout choose Card and use Razorpay's test card (e.g. `4111 1111 1111 1111`,
+Razorpay test payment: in checkout choose Card and use Razorpay's test card (e.g. `4100 2800 0000 1007`,
 any future expiry, any CVV, OTP `1234` if asked) or the test UPI id `success@razorpay`.
 
 ## Screenshots
@@ -108,19 +107,6 @@ any future expiry, any CVV, OTP `1234` if asked) or the test UPI id `success@raz
 ![Orders](docs/screenshots/orders.png)
 
 ![Admin dashboard](docs/screenshots/admin.png)
-
-## Deployment
-
-**Backend -> Render.** Either use the `render.yaml` blueprint, or create a Web Service manually:
-root directory `backend`, build `pip install -r requirements.txt`, start
-`alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT`,
-and add every variable from the table above in the Render dashboard. Set `CORS_ORIGINS` to the Vercel URL.
-
-**Frontend -> Vercel.** Import the repo, set **Root Directory** to `frontend`, framework preset Vite,
-and add `VITE_API_URL=https://<your-api>.onrender.com`. `vercel.json` rewrites all routes to
-`index.html` so React Router deep links work.
-
-Then verify live: login -> browse -> add to cart -> pay -> order appears under *My Orders*.
 
 ## API overview
 
@@ -151,10 +137,3 @@ Then verify live: login -> browse -> add to cart -> pay -> order appears under *
 | Order history & dashboards | User: own orders. Sales: orders containing their products (only their line items/subtotal). Admin: all orders, status updates, stats (total sales, orders, users, products). |
 | Admin user management | Admin can change user roles and enable/disable accounts (cannot demote/disable self). |
 | Deployment | Backend on Render (+ Postgres, migrations run on start), frontend on Vercel. |
-
-**Assumptions / limitations**
-
-- Only the *User* role can use cart, wishlist and checkout (per the permissions table).
-- An order is created in `pending_payment` when Razorpay checkout opens and becomes `paid` only after signature verification; unpaid attempts are hidden from every order list.
-- No stock tracking, shipping address, refunds or Razorpay webhooks (out of scope for the one-day brief); if the browser closes between payment and verification the order stays pending.
-- Sales/Admin accounts cannot be self-registered - an admin promotes a registered user (or use the seeded accounts).

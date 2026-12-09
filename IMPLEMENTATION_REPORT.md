@@ -20,12 +20,27 @@ role dashboards (user / sales / admin), admin user management, migrations, tests
 - **Dashboards** - separate role-restricted endpoints (`/orders/my`, `/orders/seller`, `/orders`, `/orders/stats`).
 
 ## Challenges and solutions
-_Fill in from your own experience while building/deploying. Likely candidates: Render's
-`postgres://` URL scheme (handled in `Settings.sqlalchemy_url`), CORS between Vercel and Render
-(`CORS_ORIGINS`), keeping unpaid checkouts out of order lists, bcrypt's 72-byte limit (password length is validated)._
+
+### Preventing incorrect order totals and unverified payments
+
+The checkout flow needed to prevent clients from changing product prices or marking
+an order as paid without completing payment.
+
+The backend calculates the total using product prices stored in the database and
+creates the Razorpay order with that amount. After checkout, it verifies Razorpay’s
+payment signature before marking the order as paid and clearing the cart. Orders
+still awaiting payment are excluded from order history.
+
+This keeps pricing and payment confirmation under backend control. A remaining
+limitation is that closing the browser before verification can leave an order
+pending; webhook-based reconciliation would improve this flow.
 
 ## Pending features / known limitations
-No stock tracking, addresses, refunds or payment webhooks; free-tier Render cold starts.
+
+- Only the *User* role can use cart, wishlist and checkout (per the permissions table).
+- An order is created in `pending_payment` when Razorpay checkout opens and becomes `paid` only after signature verification; unpaid attempts are hidden from every order list.
+- No stock tracking, shipping address, refunds or Razorpay webhooks (out of scope for the one-day brief); if the browser closes between payment and verification the order stays pending.
+- Sales/Admin accounts cannot be self-registered - an admin promotes a registered user (or use the seeded accounts).
 
 ## Test credentials
 | Role | Email | Password |
